@@ -1,0 +1,14 @@
+{
+  "name": "ai-course-survey",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@vercel/node": "^5.0.0",
+    "nodemailer": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.1",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.8.2"
+  }
+}

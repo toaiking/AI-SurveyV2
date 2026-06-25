@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khảo Sát Khóa Học AI Thực Tế</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Be Vietnam Pro', sans-serif; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .fade-in { animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .card-btn { transition: all .15s; }
+    .card-btn:hover { transform: translateY(-1px); }
+    .card-btn.selected-indigo { border-color:#6366f1; background:#eef2ff; box-shadow:0 0 0 2px #6366f1; }
+    .card-btn.selected-amber  { border-color:#f59e0b; background:#fffbeb; box-shadow:0 0 0 2px #f59e0b; }
+    .card-btn.selected-emerald{ border-color:#10b981; background:#ecfdf5; box-shadow:0 0 0 2px #10b981; }
+    .pill-btn { border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid #e2e8f0; background:#fff; color:#94a3b8; transition:all .15s; }
+    .pill-btn.active-never   { background:#f1f5f9; color:#475569; border-color:#cbd5e1; }
+    .pill-btn.active-basic   { background:#eef2ff; color:#4f46e5; border-color:#a5b4fc; }
+    .pill-btn.active-frequent{ background:#ecfdf5; color:#059669; border-color:#6ee7b7; }
+    .spinner { display:none; width:18px; height:18px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .prog-bar { height:6px; border-radius:9999px; background:linear-gradient(to right,#6366f1,#8b5cf6,#d946ef); transition:width .3s ease; }
+    input:focus, textarea:focus { outline:none; border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.15); }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+<!-- ============ HEADER ============ -->
+<div class="max-w-3xl mx-auto px-4 pt-10 pb-4 text-center">
+  <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 border border-indigo-100 rounded-full text-indigo-700 text-xs font-bold uppercase tracking-wide mb-4">
+    <span class="animate-pulse">🔥</span> Đồng Hành Cùng Mentor AI
+  </div>
+  <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-tight mb-2">
+    BẠN ĐANG Ở ĐÂU TRÊN<br/>
+    <span class="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">BẢN ĐỒ NĂNG LỰC AI?</span>
+  </h1>
+  <p class="text-sm text-slate-500 max-w-lg mx-auto">Làm trắc nghiệm nhanh 3 phút để khám phá "Hệ nhân vật" và nhận lộ trình học phù hợp.</p>
+
+  <!-- Level teaser cards -->
+  <div class="grid grid-cols-3 gap-3 mt-5 max-w-xl mx-auto">
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-left hover:border-indigo-200 transition">
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">Level 1</span>
+      <p class="text-xs font-bold text-slate-700 mt-2">🧭 Tân Binh Khám Phá</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-left hover:border-emerald-200 transition">
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Level 2</span>
+      <p class="text-xs font-bold text-slate-700 mt-2">⚔️ Chiến Binh Thực Chiến</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-left hover:border-amber-200 transition">
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Level 3</span>
+      <p class="text-xs font-bold text-slate-700 mt-2">🧙 Pháp Sư Tự Động</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FORM CARD ============ -->
+<div class="max-w-3xl mx-auto px-4 pb-16">
+  <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-8">
+
+    <!-- Progress -->
+    <div class="mb-6">
+      <div class="flex justify-between text-xs text-slate-500 font-semibold mb-2">
+        <span id="step-label">Chặng 1 / 4</span>
+        <span id="step-pct">25%</span>
+      </div>
+      <div class="bg-slate-100 rounded-full overflow-hidden" style="height:6px">
+        <div class="prog-bar" id="prog" style="width:25%"></div>
+      </div>
+    </div>
+
+    <!-- ===== STEP 1 ===== -->
+    <div class="step active fade-in" id="step1">
+      <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 flex gap-2 text-xs text-indigo-900 mb-5">
+        <span class="text-lg">👨‍🏫</span>
+        <p><strong>Mentor:</strong> "Chào bạn! Hãy giới thiệu tên và thiết bị để chuẩn bị công cụ phù hợp nhất nhé!"</p>
+      </div>
+
+      <!-- Name -->
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-slate-800 mb-1">1. Bạn tên là gì? <span class="text-rose-500">*</span></label>
+        <input id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn Hải"
+          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-medium placeholder:text-slate-400" />
+        <p class="err text-xs text-rose-500 font-semibold mt-1 hidden" id="err-name">Hãy điền tên của bạn nhé!</p>
+      </div>
+
+      <!-- Phone -->
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-slate-800 mb-1">2. Số điện thoại? <span class="text-rose-500">*</span></label>
+        <input id="inp-phone" type="tel" placeholder="Ví dụ: 0912345678"
+          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-medium placeholder:text-slate-400" />
+        <p class="text-xs text-rose-500 font-semibold mt-1 hidden" id="err-phone">Số điện thoại chưa hợp lệ!</p>
+      </div>
+
+      <!-- Devices -->
+      <div>
+        <label class="block text-sm font-bold text-slate-800 mb-1">3. Thiết bị bạn mang theo lớp? <span class="text-rose-500">*</span></label>
+        <p class="text-xs text-slate-400 mb-3">Có thể chọn nhiều mục.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="device-group">
+          <button type="button" data-val="windows" onclick="toggleCard(this,'device-group','selected-indigo')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">💻 Laptop Windows</span>
+              <span class="check-icon text-indigo-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Hỗ trợ phần lớn phần mềm</p>
+          </button>
+          <button type="button" data-val="mac" onclick="toggleCard(this,'device-group','selected-indigo')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">🍏 MacBook</span>
+              <span class="check-icon text-indigo-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Cực kỳ tối ưu, mượt mà</p>
+          </button>
+          <button type="button" data-val="mobile" onclick="toggleCard(this,'device-group','selected-indigo')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">📱 Máy tính bảng / Phone</span>
+              <span class="check-icon text-indigo-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Công cụ tra cứu bổ trợ</p>
+          </button>
+        </div>
+        <p class="text-xs text-rose-500 font-semibold mt-1 hidden" id="err-device">Vui lòng chọn ít nhất một thiết bị!</p>
+      </div>
+    </div>
+
+    <!-- ===== STEP 2 ===== -->
+    <div class="step fade-in" id="step2">
+      <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex gap-2 text-xs text-emerald-900 mb-5">
+        <span class="text-lg">👨‍🏫</span>
+        <p><strong>Mentor:</strong> "Bạn đã từng trải nghiệm những trợ lý AI này chưa?"</p>
+      </div>
+
+      <label class="block text-sm font-bold text-slate-800 mb-1">4. Mức độ quen thuộc với các công cụ AI?</label>
+      <p class="text-xs text-slate-400 mb-4">Chọn mức độ cho từng công cụ.</p>
+
+      <div class="space-y-3" id="ai-tools-group">
+        <!-- Tool rows injected by JS -->
+      </div>
+    </div>
+
+    <!-- ===== STEP 3 ===== -->
+    <div class="step fade-in" id="step3">
+      <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3 flex gap-2 text-xs text-amber-900 mb-5">
+        <span class="text-lg">👨‍🏫</span>
+        <p><strong>Mentor:</strong> "Đừng lo về trình độ hiện tại nhé! Hãy chọn mức độ phù hợp nhất để mình tinh chỉnh bài học."</p>
+      </div>
+
+      <!-- Tech level -->
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-slate-800 mb-1">5. Nền tảng công nghệ của bạn hiện tại? <span class="text-rose-500">*</span></label>
+        <p class="text-xs text-slate-400 mb-3">Chọn mô tả phù hợp nhất.</p>
+        <div class="space-y-3" id="tech-group">
+          <button type="button" data-val="1" onclick="radioCard(this,'tech-group','selected-amber')"
+            class="card-btn w-full border border-slate-200 rounded-xl p-4 text-left bg-white flex gap-3 items-start">
+            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border border-slate-300 flex-shrink-0"></span>
+            <div>
+              <p class="text-sm font-bold text-slate-800">🍀 Mức 1 – Nhà Du Hành Khởi Đầu</p>
+              <p class="text-xs text-slate-400 mt-1">Chưa rành công nghệ, thỉnh thoảng dùng máy tính xử lý văn bản cơ bản.</p>
+            </div>
+          </button>
+          <button type="button" data-val="2" onclick="radioCard(this,'tech-group','selected-amber')"
+            class="card-btn w-full border border-slate-200 rounded-xl p-4 text-left bg-white flex gap-3 items-start">
+            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border border-slate-300 flex-shrink-0"></span>
+            <div>
+              <p class="text-sm font-bold text-slate-800">⚡ Mức 2 – Chiến Sĩ Thực Chiến</p>
+              <p class="text-xs text-slate-400 mt-1">Biết dùng phím tắt, tra cứu Google, thỉnh thoảng nhờ AI viết nội dung.</p>
+            </div>
+          </button>
+          <button type="button" data-val="3" onclick="radioCard(this,'tech-group','selected-amber')"
+            class="card-btn w-full border border-slate-200 rounded-xl p-4 text-left bg-white flex gap-3 items-start">
+            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border border-slate-300 flex-shrink-0"></span>
+            <div>
+              <p class="text-sm font-bold text-slate-800">🔥 Mức 3 – Pháp Sư Giải Pháp</p>
+              <p class="text-xs text-slate-400 mt-1">Tư duy logic cao, thích tối ưu hóa, biết Excel nâng cao hoặc Google Sheets phức tạp.</p>
+            </div>
+          </button>
+        </div>
+        <p class="text-xs text-rose-500 font-semibold mt-1 hidden" id="err-tech">Hãy chọn mức độ của bạn!</p>
+      </div>
+
+      <!-- English -->
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-slate-800 mb-1">6. Tiếng Anh có làm bạn ngần ngại? <span class="text-rose-500">*</span></label>
+        <p class="text-xs text-slate-400 mb-3">Nhiều công cụ tốt nhất chỉ có giao diện tiếng Anh.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="english-group">
+          <button type="button" data-val="none" onclick="radioCard(this,'english-group','selected-amber')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">🚀 Khá tự tin</span>
+              <span class="radio-dot w-4 h-4 rounded-full border border-slate-300 flex-shrink-0"></span>
+            </div>
+            <p class="text-xs text-slate-400">Đọc hiểu giao diện ổn thỏa</p>
+          </button>
+          <button type="button" data-val="some" onclick="radioCard(this,'english-group','selected-amber')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">🧭 Hơi bối rối</span>
+              <span class="radio-dot w-4 h-4 rounded-full border border-slate-300 flex-shrink-0"></span>
+            </div>
+            <p class="text-xs text-slate-400">Cần hướng dẫn từng bước</p>
+          </button>
+          <button type="button" data-val="hard" onclick="radioCard(this,'english-group','selected-amber')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">🛑 Rất ngại</span>
+              <span class="radio-dot w-4 h-4 rounded-full border border-slate-300 flex-shrink-0"></span>
+            </div>
+            <p class="text-xs text-slate-400">Chỉ thích giao diện tiếng Việt</p>
+          </button>
+        </div>
+        <p class="text-xs text-rose-500 font-semibold mt-1 hidden" id="err-english">Hãy chọn mức độ tiếng Anh!</p>
+      </div>
+
+      <!-- Accounts -->
+      <div>
+        <label class="block text-sm font-bold text-slate-800 mb-1">7. Tài khoản bạn đã có sẵn:</label>
+        <p class="text-xs text-slate-400 mb-3">Mentor sẽ lược bỏ phần hướng dẫn đăng ký cho bạn.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="account-group">
+          <button type="button" data-val="google" onclick="toggleCard(this,'account-group','selected-emerald')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">📧 Google / Gmail</span>
+              <span class="check-icon text-emerald-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Yêu cầu cơ bản nhất</p>
+          </button>
+          <button type="button" data-val="telegram" onclick="toggleCard(this,'account-group','selected-emerald')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">✈️ Telegram</span>
+              <span class="check-icon text-emerald-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Dùng tạo bot và nhận alert</p>
+          </button>
+          <button type="button" data-val="github" onclick="toggleCard(this,'account-group','selected-emerald')"
+            class="card-btn border border-slate-200 rounded-xl p-4 text-left bg-white">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-sm font-bold">🐱 GitHub</span>
+              <span class="check-icon text-emerald-600 hidden">✓</span>
+            </div>
+            <p class="text-xs text-slate-400">Dành cho bài tập nâng cao</p>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STEP 4 ===== -->
+    <div class="step fade-in" id="step4">
+      <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3 flex gap-2 text-xs text-violet-900 mb-5">
+        <span class="text-lg">👨‍🏫</span>
+        <p><strong>Mentor:</strong> "Bạn mong muốn AI hỗ trợ cụ thể việc gì nhất? Mình sẽ thiết kế bài giải cho bạn!"</p>
+      </div>
+
+      <label class="block text-sm font-bold text-slate-800 mb-2">8. Kỳ vọng của bạn với chương trình đào tạo này?</label>
+      <textarea id="inp-expect" rows="4" placeholder="Hãy ghi chi tiết công việc hoặc mong muốn của bạn..."
+        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-medium placeholder:text-slate-400 resize-none"
+        oninput="document.getElementById('expect-count').textContent=this.value.length+' ký tự'"></textarea>
+      <p class="text-right text-xs text-slate-400 mt-1" id="expect-count">0 ký tự</p>
+
+      <div class="mt-3">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">✨ Gợi ý nhanh (bấm để điền):</p>
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="addTemplate(this)" class="text-left text-xs bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-violet-200 transition">
+            ➕ Tôi muốn học cách dùng AI để tự động hóa viết email và báo cáo định kỳ.
+          </button>
+          <button type="button" onclick="addTemplate(this)" class="text-left text-xs bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-violet-200 transition">
+            ➕ Mong muốn ứng dụng AI vào Google Sheets/Excel để xử lý dữ liệu thông minh.
+          </button>
+          <button type="button" onclick="addTemplate(this)" class="text-left text-xs bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-violet-200 transition">
+            ➕ Tôi hy vọng xây dựng được chatbot tự động hỗ trợ chăm sóc khách hàng.
+          </button>
+          <button type="button" onclick="addTemplate(this)" class="text-left text-xs bg-slate-50 hover:bg-violet-50 text-slate-600 hover:text-violet-700 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-violet-200 transition">
+            ➕ Tôi muốn học tư duy viết Prompt để tiết kiệm 2 giờ làm việc mỗi ngày.
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESULT ===== -->
+    <div class="step fade-in" id="step-result">
+      <div class="text-center py-4" id="result-content">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="flex justify-between items-center mt-6 pt-5 border-t border-slate-100" id="nav-area">
+      <button type="button" id="btn-prev" onclick="prevStep()"
+        class="hidden px-5 py-3 border border-slate-200 rounded-xl text-slate-600 font-bold text-xs hover:border-slate-300 transition">
+        ← Quay lại
+      </button>
+      <div></div>
+      <button type="button" id="btn-next" onclick="nextStep()"
+        class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+        Tiếp tục hành trình →
+      </button>
+      <button type="button" id="btn-submit" onclick="submitSurvey()"
+        class="hidden px-8 py-3 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+        <span id="submit-label">Gửi Khảo Sát &amp; Hoàn Thành ✓</span>
+        <div class="spinner" id="submit-spinner"></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center text-xs text-slate-400 pb-8">
+  <p class="font-semibold text-slate-500">🎓 AI Thực Tế Cho Người Mới – Đồng hành từ những click chuột đầu tiên</p>
+  <p class="mt-1">© 2026 Ban Tổ Chức Training Program. Mọi thông tin đều được bảo mật tuyệt đối.</p>
+</footer>
+
+<script>
+// ========== STATE ==========
+let currentStep = 1;
+const totalSteps = 4;
+const aiToolsState = { chatgpt:'never', gemini:'never', claude:'never', copilot:'never' };
+
+// ========== INIT AI TOOLS STEP ==========
+const toolDefs = [
+  { id:'chatgpt', name:'ChatGPT (OpenAI)',    logo:'💬', desc:'Trợ lý thông minh viết lách, giải đáp ý tưởng' },
+  { id:'gemini',  name:'Gemini (Google)',      logo:'✨', desc:'Phân tích dữ liệu, tích hợp công cụ Google' },
+  { id:'claude',  name:'Claude (Anthropic)',   logo:'🧠', desc:'Văn phong tự nhiên, lập luận logic và code xuất sắc' },
+  { id:'copilot', name:'Copilot (Microsoft)', logo:'🚀', desc:'Duyệt web trực quan, hỗ trợ Office tiện lợi' }
+];
+
+function initAiTools() {
+  const c = document.getElementById('ai-tools-group');
+  c.innerHTML = toolDefs.map(t => `
+    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+      <div>
+        <div class="flex items-center gap-2"><span class="text-lg">${t.logo}</span><span class="font-bold text-sm text-slate-800">${t.name}</span></div>
+        <p class="text-xs text-slate-400 ml-7">${t.desc}</p>
+      </div>
+      <div class="flex bg-white border border-slate-200 rounded-lg p-1 w-full md:w-auto gap-1">
+        ${['never','basic','frequent'].map(lvl => {
+          const labels = {never:'Chưa từng',basic:'Biết qua',frequent:'Dùng thường'};
+          return `<button type="button" onclick="setAiTool('${t.id}','${lvl}',this)"
+            data-tool="${t.id}" data-lvl="${lvl}"
+            class="pill-btn active-never flex-1 md:flex-initial">${labels[lvl]}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+  // set default visual
+  toolDefs.forEach(t => {
+    const btn = document.querySelector(`[data-tool="${t.id}"][data-lvl="never"]`);
+    if(btn) btn.classList.add('active-never');
+  });
+}
+initAiTools();
+
+// ========== CARD HELPERS ==========
+function toggleCard(btn, groupId, selClass) {
+  btn.classList.toggle(selClass);
+  const chk = btn.querySelector('.check-icon');
+  if(chk) chk.classList.toggle('hidden');
+}
+
+function radioCard(btn, groupId, selClass) {
+  document.querySelectorAll(`#${groupId} .card-btn`).forEach(b => {
+    b.classList.remove(selClass);
+    const dot = b.querySelector('.radio-dot');
+    if(dot) { dot.style.background=''; dot.style.borderColor=''; }
+  });
+  btn.classList.add(selClass);
+  const dot = btn.querySelector('.radio-dot');
+  if(dot) { dot.style.background='#f59e0b'; dot.style.borderColor='#f59e0b'; }
+}
+
+function setAiTool(tool, lvl, btn) {
+  aiToolsState[tool] = lvl;
+  document.querySelectorAll(`[data-tool="${tool}"]`).forEach(b => {
+    b.className = b.className.replace(/active-\w+/g,'').trim() + ' pill-btn';
+  });
+  btn.classList.add('active-'+lvl);
+}
+
+function addTemplate(btn) {
+  const ta = document.getElementById('inp-expect');
+  const text = btn.textContent.replace(/^➕\s*/,'').trim();
+  if(!ta.value.trim()) ta.value = text;
+  else {
+    const v = ta.value.trim();
+    ta.value = (v.endsWith('.')||v.endsWith('!')) ? v+' '+text : v+'. '+text;
+  }
+  document.getElementById('expect-count').textContent = ta.value.length + ' ký tự';
+}
+
+// ========== NAVIGATION ==========
+function updateUI() {
+  document.querySelectorAll('.step').forEach((s,i) => s.classList.toggle('active', i === currentStep-1));
+  const isLast = currentStep === totalSteps;
+  const isFirst = currentStep === 1;
+  const isResult = currentStep > totalSteps;
+
+  document.getElementById('step-label').textContent = isResult ? 'Hoàn thành!' : `Chặng ${currentStep} / ${totalSteps}`;
+  document.getElementById('step-pct').textContent = isResult ? '100%' : `${Math.round(currentStep/totalSteps*100)}%`;
+  document.getElementById('prog').style.width = isResult ? '100%' : `${currentStep/totalSteps*100}%`;
+
+  document.getElementById('btn-prev').classList.toggle('hidden', isFirst || isResult);
+  document.getElementById('btn-next').classList.toggle('hidden', isLast || isResult);
+  document.getElementById('btn-submit').classList.toggle('hidden', !isLast);
+  document.getElementById('nav-area').classList.toggle('hidden', isResult);
+
+  if(isResult) {
+    document.getElementById('step-result').classList.add('active');
+    document.querySelectorAll('.step:not(#step-result)').forEach(s=>s.classList.remove('active'));
+  }
+}
+
+function prevStep() { currentStep--; updateUI(); }
+
+function validate() {
+  let ok = true;
+  if(currentStep===1) {
+    const name = document.getElementById('inp-name').value.trim();
+    const phone = document.getElementById('inp-phone').value.trim();
+    const devs = document.querySelectorAll('#device-group .selected-indigo');
+    showErr('err-name', !name);
+    showErr('err-phone', !phone || !/^[0-9+\s().-]{8,20}$/.test(phone));
+    showErr('err-device', devs.length===0);
+    if(!name||!phone||devs.length===0) ok=false;
+  }
+  if(currentStep===3) {
+    const tech = document.querySelector('#tech-group .selected-amber');
+    const eng  = document.querySelector('#english-group .selected-amber');
+    showErr('err-tech', !tech);
+    showErr('err-english', !eng);
+    if(!tech||!eng) ok=false;
+  }
+  return ok;
+}
+
+function showErr(id, show) {
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('hidden', !show);
+}
+
+function nextStep() {
+  if(!validate()) return;
+  currentStep++;
+  updateUI();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ========== PROFILE LOGIC ==========
+function getProfile(data) {
+  const t = data.techLevel;
+  const tools = Object.values(data.aiTools);
+  const toolCount = tools.filter(l=>l!=='never').length;
+  const frequent = tools.filter(l=>l==='frequent').length;
+
+  if(t==3) return {
+    title:'🧙‍♂️ Pháp Sư Tự Động Hóa',level:'Cấp độ 3 – Thượng Thủ Công Nghệ',color:'amber',
+    desc:'Hỡi Pháp Sư! Bạn có tư duy logic sắc bén và không ngại tiếp cận cái mới. AI với bạn không chỉ để chat, mà là xây đế chế tự động hóa quy trình!',
+    badges:['Tư Duy Hệ Thống','Kỹ Sĩ Tự Động','Thủ Lĩnh Công Nghệ'],
+    tips:[
+      data.accounts.includes('github') ? '🔥 GitHub đã sẵn – chìa khóa vàng kết nối AI nâng cao!' : '📝 Nhiệm vụ: Đăng ký GitHub trước giờ học để triển khai code tự động.',
+      '💡 Chuẩn bị 1-2 quy trình lặp hàng ngày để Mentor giúp tự động hóa ngay tại lớp.',
+      '✨ Chuẩn bị đón nhận khái niệm Multi-Agent, Webhook và API kết nối liên thông.'
+    ]
+  };
+  if(t==2||toolCount>=2) return {
+    title:'⚔️ Chiến Binh AI Thực Chiến',level:'Cấp độ 2 – Chiến Sĩ Tiên Phong',color:'emerald',
+    desc:'Chào Chiến Binh! Bạn đã có kỹ năng dùng AI cơ bản. Bước tiếp theo: xâu chuỗi chúng thành trợ lý tự động giúp bạn rảnh tay!',
+    badges:['Thực Chiến Sắc Bén','Năng Suất Vô Song','Nhạy Bén Đổi Mới'],
+    tips:[
+      data.accounts.includes('telegram') ? '🔥 Telegram đã sẵn – sẽ dùng nhận thông báo tự động từ AI.' : '📝 Cài đặt Telegram trên máy tính & điện thoại sẵn sàng kết nối chatbot.',
+      '💡 Chuẩn bị 3 tác vụ tốn thời gian nhất tuần qua để tối ưu hóa.',
+      '⚡ Ôn lại Google Drive để nạp cơ sở tri thức cho AI phân tích.'
+    ]
+  };
+  return {
+    title:'🧭 Tân Binh Khám Phá',level:'Cấp độ 1 – Nhà Du Hành Khởi Đầu',color:'indigo',
+    desc:'Xin chào Tân Binh! Đừng lo nếu chưa biết lập trình. Khóa học này dạy hoàn toàn bằng tiếng Việt trực quan, đồng hành từ số 0!',
+    badges:['Tư Duy Cởi Mở','Khao Khát Học Hỏi','Tiềm Năng Vô Hạn'],
+    tips:[
+      data.accounts.includes('google') ? '🔥 Đã có tài khoản Google – hãy ghi nhớ mật khẩu để đăng nhập nhanh trên lớp.' : '📝 Đăng ký tài khoản Google (Gmail) và chắc chắn bạn có thể đăng nhập.',
+      '💡 Tải trình duyệt Chrome hoặc Edge bản mới nhất về máy.',
+      '🍀 Giữ tinh thần thoải mái! Đừng ngại đặt câu hỏi – Mentor sẽ giải đáp tận tình.'
+    ]
+  };
+}
+
+// ========== SUBMIT ==========
+async function submitSurvey() {
+  if(!validate()) return;
+
+  const data = {
+    id: 'resp-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+    timestamp: new Date().toISOString(),
+    fullName: document.getElementById('inp-name').value.trim(),
+    phoneNumber: document.getElementById('inp-phone').value.trim(),
+    devices: [...document.querySelectorAll('#device-group .selected-indigo')].map(b=>b.dataset.val),
+    aiTools: {...aiToolsState},
+    accounts: [...document.querySelectorAll('#account-group .selected-emerald')].map(b=>b.dataset.val),
+    techLevel: parseInt(document.querySelector('#tech-group .selected-amber')?.dataset.val||'1'),
+    englishDifficulty: document.querySelector('#english-group .selected-amber')?.dataset.val||'none',
+    expectations: document.getElementById('inp-expect').value.trim() || 'Tôi mong muốn tìm hiểu các ứng dụng thực tiễn của AI.'
+  };
+
+  // Show spinner
+  document.getElementById('submit-label').textContent = 'Đang gửi...';
+  document.getElementById('submit-spinner').style.display = 'block';
+  document.getElementById('btn-submit').disabled = true;
+
+  let emailOk = false, emailMsg = '';
+
+  try {
+    const res = await fetch('/api/surveys', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    emailOk = json?.emailResult?.success === true;
+    emailMsg = json?.emailResult?.reason || '';
+  } catch(e) {
+    emailMsg = 'Không kết nối được server.';
+  }
+
+  // Save local backup
+  try {
+    const saved = JSON.parse(localStorage.getItem('ai_survey') || '[]');
+    saved.unshift(data);
+    localStorage.setItem('ai_survey', JSON.stringify(saved));
+  } catch(e){}
+
+  // Show result
+  const profile = getProfile(data);
+  const colorMap = {
+    amber:  { bg:'bg-amber-50',  border:'border-amber-200',  text:'text-amber-800',  badge:'bg-amber-100 text-amber-700' },
+    emerald:{ bg:'bg-emerald-50',border:'border-emerald-200',text:'text-emerald-800',badge:'bg-emerald-100 text-emerald-700' },
+    indigo: { bg:'bg-indigo-50', border:'border-indigo-200', text:'text-indigo-800', badge:'bg-indigo-100 text-indigo-700' }
+  };
+  const c = colorMap[profile.color];
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="mb-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-green-50 border border-green-200 rounded-full text-green-700 text-xs font-bold mb-3">
+        ${emailOk ? '✅ Email đã gửi thành công đến toaiking@gmail.com' : '⚠️ Đã lưu! Lỗi gửi email: '+emailMsg}
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-1">Hồ Sơ Năng Lực Của Bạn</h2>
+      <p class="text-sm text-slate-500">${data.fullName}</p>
+    </div>
+
+    <div class="${c.bg} border ${c.border} rounded-2xl p-5 mb-5 text-left">
+      <div class="text-3xl mb-2">${profile.title.split(' ')[0]}</div>
+      <h3 class="text-lg font-extrabold ${c.text} mb-0.5">${profile.title.replace(/^[^\s]+\s/,'')}</h3>
+      <p class="text-xs font-semibold ${c.text} opacity-70 mb-3">${profile.level}</p>
+      <p class="text-sm text-slate-600 leading-relaxed">${profile.desc}</p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        ${profile.badges.map(b=>`<span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.badge}">${b}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-100 rounded-2xl p-5 text-left mb-5">
+      <h4 class="text-sm font-bold text-slate-800 mb-3">📋 Nhiệm Vụ Chuẩn Bị Trước Giờ Học</h4>
+      <div class="space-y-2">
+        ${profile.tips.map(tip=>`
+          <div class="flex gap-2 text-sm text-slate-700 bg-slate-50 rounded-xl p-3">
+            <span class="flex-shrink-0">${tip.slice(0,2)}</span>
+            <span>${tip.slice(2)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <button onclick="location.reload()" class="px-6 py-3 border border-slate-200 rounded-xl text-slate-600 font-bold text-sm hover:border-slate-300 transition">
+      ← Làm khảo sát mới
+    </button>
+  `;
+
+  currentStep = totalSteps + 1;
+  updateUI();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+updateUI();
+</script>
+</body>
+</html>
